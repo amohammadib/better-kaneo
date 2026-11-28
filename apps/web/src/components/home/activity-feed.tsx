@@ -8,8 +8,6 @@ type ActivityFeedProps = {
   workspaceId: string;
 };
 
-const VISIBLE_ACTIVITIES = 8;
-
 export function ActivityFeed({ workspaceId }: ActivityFeedProps) {
   const { t } = useTranslation();
   const {
@@ -44,7 +42,7 @@ export function ActivityFeed({ workspaceId }: ActivityFeedProps) {
         </p>
       ) : (
         <ul className="flex flex-col gap-4 pt-4">
-          {activities.slice(0, VISIBLE_ACTIVITIES).map((activity) => (
+          {activities.map((activity) => (
             <ActivityFeedItem
               key={activity.id}
               activity={activity}
