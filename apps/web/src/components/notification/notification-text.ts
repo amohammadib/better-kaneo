@@ -1,5 +1,6 @@
 import { getStatusLabel } from "@/lib/i18n/domain";
 import type { Notification } from "@/types/notification";
+import { formatDateMedium } from "@/lib/format";
 
 export function getEventDataRecord(
   eventData: unknown,
@@ -81,6 +82,10 @@ export function getNotificationTitle(
           ...eventData,
           defaultValue: notification.title ?? notification.type,
         });
+      case "task_due_date_changed":
+        return "Task due date changed";
+      case "task_recurrence_changed":
+        return "Task recurrence changed";
       default:
         break;
     }
@@ -149,6 +154,19 @@ export function getNotificationContent(
           ...eventData,
           defaultValue: notification.content ?? "",
         });
+      case "task_due_date_changed":
+        return (
+          `Task "${eventData.taskTitle}" due date changed from ` +
+          (eventData.oldDueDate
+            ? formatDateMedium(eventData.oldDueDate)
+            : "no date") +
+          " to " +
+          (eventData.newDueDate
+            ? formatDateMedium(eventData.newDueDate)
+            : "no date")
+        );
+      case "task_recurrence_changed":
+        return `Task "${eventData.taskTitle}" recurrence changed from ${eventData.oldRecurrence} to ${eventData.newRecurrence}`;
       default:
         break;
     }

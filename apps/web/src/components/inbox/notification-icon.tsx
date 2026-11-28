@@ -21,6 +21,8 @@ const icons: Record<string, LucideIcon> = {
   due_date_reminder: CalendarClock,
   task_overdue: CalendarX,
   time_entry_created: Timer,
+  task_due_date_changed: CalendarClock,
+  task_recurrence_changed: CalendarClock,
 };
 
 export function NotificationIcon({ type }: { type: string }) {

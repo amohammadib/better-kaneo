@@ -200,6 +200,33 @@ function buildDeliveryContent(
           : "A new comment was added to a Kaneo task.",
       };
     }
+    case "task_due_date_changed": {
+      const taskTitle = getStringValue(notification.eventData, "taskTitle");
+      return {
+        title: "Task due date changed",
+        body: taskTitle
+          ? `${taskTitle} due date changed.`
+          : "A task due date changed in Kaneo.",
+      };
+    }
+    case "task_recurring_changed": {
+      const taskTitle = getStringValue(notification.eventData, "taskTitle");
+      const oldRecurrence = getStringValue(
+        notification.eventData,
+        "oldRecurrence",
+      );
+      const newRecurrence = getStringValue(
+        notification.eventData,
+        "newRecurrence",
+      );
+      return {
+        title: "Task recurring changed",
+        body:
+          taskTitle && oldRecurrence && newRecurrence
+            ? `${taskTitle} recurrence changed from ${oldRecurrence} to ${newRecurrence}.`
+            : "A task recurrence changed in Kaneo.",
+      };
+    }
     default:
       return {
         title: notification.title ?? "New Kaneo notification",

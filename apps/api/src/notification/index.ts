@@ -3,7 +3,6 @@ import db from "../database";
 import {
   projectTable,
   taskTable,
-  workspaceMemberProjectTable,
   workspaceUserTable,
 } from "../database/schema";
 import { subscribeToEvent } from "../events";
@@ -30,6 +29,7 @@ import {
   notificationWorkspaceQuery,
 } from "./schema";
 import { TaskRecurrence } from "../task/recurrence/schema";
+import { projectAccessCondition } from "../project-access/project-access-condition";
 
 const listNotificationsRoute = createRoute({
   method: "get",
@@ -401,27 +401,22 @@ subscribeToEvent<{
         .limit(1)
     : [];
 
-  const projectAdmins =
+  const admins =
     task && project
       ? await db
-          .select({ userId: workspaceMemberProjectTable.userId })
-          .from(workspaceMemberProjectTable)
-          .innerJoin(
-            workspaceUserTable,
-            eq(workspaceMemberProjectTable.userId, workspaceUserTable.userId),
-          )
+          .selectDistinct({ userId: workspaceUserTable.userId })
+          .from(workspaceUserTable)
           .where(
             and(
-              eq(workspaceMemberProjectTable.projectId, task.projectId),
+              eq(workspaceUserTable.workspaceId, project.workspaceId),
               inArray(workspaceUserTable.role, ["owner", "admin"]),
+              projectAccessCondition(workspaceUserTable.userId, task.projectId),
             ),
           )
       : [];
 
-  for (const admin of projectAdmins) {
-    //TODO uncomment for production
-    // if (admin.userId === data.userId)
-    //   continue;
+  for (const admin of admins) {
+    if (admin.userId === data.userId) continue;
 
     await createNotification({
       userId: admin.userId,
@@ -469,27 +464,22 @@ subscribeToEvent<{
         .limit(1)
     : [];
 
-  const projectAdmins =
+  const admins =
     task && project
       ? await db
-          .select({ userId: workspaceMemberProjectTable.userId })
-          .from(workspaceMemberProjectTable)
-          .innerJoin(
-            workspaceUserTable,
-            eq(workspaceMemberProjectTable.userId, workspaceUserTable.userId),
-          )
+          .selectDistinct({ userId: workspaceUserTable.userId })
+          .from(workspaceUserTable)
           .where(
             and(
-              eq(workspaceMemberProjectTable.projectId, task.projectId),
+              eq(workspaceUserTable.workspaceId, project.workspaceId),
               inArray(workspaceUserTable.role, ["owner", "admin"]),
+              projectAccessCondition(workspaceUserTable.userId, task.projectId),
             ),
           )
       : [];
 
-  for (const admin of projectAdmins) {
-    //TODO uncomment for production
-    // if (admin.userId === data.userId)
-    //   continue;
+  for (const admin of admins) {
+    if (admin.userId === data.userId) continue;
 
     await createNotification({
       userId: admin.userId,
